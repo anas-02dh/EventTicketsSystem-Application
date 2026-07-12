@@ -35,6 +35,7 @@ public interface EventTicketService {
     List<EventDTO> getAllEvents();
     List<EventDTO> searchEvents(String keyword);
     EventDTO getEventById(String id);
+    List<EventDTO> getEventsByCategorize(String categoryName);
 
     // Ticket Service
     List<TicketDTO> getAllTickets();

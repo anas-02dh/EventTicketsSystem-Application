@@ -191,11 +191,20 @@ public class EventTicketServiceImpl implements EventTicketService{
     }
 
     @Override
+    public List<EventDTO> getEventsByCategorize(String categoryName) {
+        List<Event> events = eventRepository.findEventByCategory_Name(categoryName);
+        List<EventDTO> eventDTOS = events.stream().map(event -> mapper.fromEvent(event)).collect(Collectors.toList());
+        return eventDTOS;
+    }
+
+    @Override
     public List<TicketDTO> getAllTickets() {
         List<Ticket> tickets = ticketRepository.findAll();
         List<TicketDTO> ticketsDTOS = tickets.stream().map(ticket -> mapper.fromTicket(ticket)).collect(Collectors.toList());
         return ticketsDTOS;
     }
+
+
 
     @Override
     public TicketDTO purchaseTicket(PurchaseTicketDTO dto, String id) {

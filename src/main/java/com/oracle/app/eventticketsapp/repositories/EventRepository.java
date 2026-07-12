@@ -13,4 +13,6 @@ public interface EventRepository extends JpaRepository<Event,String> {
     List<Event> findByTitleContainsIgnoreCase(String keyword);
 
     List<Event> findEventByOrganizer(User organizer);
+
+    List<Event> findEventByCategory_Name(String categoryName);
 }

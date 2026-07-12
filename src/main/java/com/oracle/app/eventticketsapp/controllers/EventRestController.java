@@ -33,6 +33,11 @@ public class EventRestController {
         return eventTicketService.searchEvents(keyword);
     }
 
+    @GetMapping("/events/category")
+    public List<EventDTO> getEventsByCategory(@RequestParam(name = "name",defaultValue = "")String categoryName) {
+        return eventTicketService.getEventsByCategorize(categoryName);
+    }
+
     @PostMapping("/events")
     public EventDTO saveEvent(@RequestBody CreateEventDTO event) {
         return eventTicketService.saveEvent(event);
