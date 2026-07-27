@@ -27,7 +27,8 @@ public interface EventTicketService {
     LoginResponseDTO login(LoginRequestDTO loginUserRequest);
     UserDTO register(RegisterUserDTO registerUserRequest);
     List<UserDTO> getUsersByRole(UserRole role);
-
+    List<UserDTO> searchUsers(String keyword);
+    void deleteUser(String id);
     // Event Service
     EventDTO saveEvent(CreateEventDTO event);
     EventDTO updateEvent(String id, UpdateEventDTO updateEventDTO);

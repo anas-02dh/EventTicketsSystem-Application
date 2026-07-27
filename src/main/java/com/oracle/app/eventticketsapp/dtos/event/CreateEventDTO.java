@@ -32,5 +32,5 @@ public class CreateEventDTO {
 
 
     private String categoryName;
-    private User organizer;
+    private String organizerId;
 }

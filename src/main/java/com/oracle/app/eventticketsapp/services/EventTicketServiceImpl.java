@@ -24,6 +24,7 @@ import com.oracle.app.eventticketsapp.repositories.CategoryRepository;
 import com.oracle.app.eventticketsapp.repositories.EventRepository;
 import com.oracle.app.eventticketsapp.repositories.TicketRepository;
 import com.oracle.app.eventticketsapp.repositories.UserRepository;
+import com.oracle.app.eventticketsapp.security.JwtService;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -51,14 +52,15 @@ public class EventTicketServiceImpl implements EventTicketService{
     private TicketRepository ticketRepository;
     private UserRepository userRepository;
     private EventTicketsMapper mapper;
-    private static final SecureRandom secureRandom = new SecureRandom();
-    private static final Base64.Encoder base64Encoder = Base64.getUrlEncoder().withoutPadding();
+    private final JwtService jwtService;
+    //private static final SecureRandom secureRandom = new SecureRandom();
+    //private static final Base64.Encoder base64Encoder = Base64.getUrlEncoder().withoutPadding();
 
-    public static String generateToken(int byteLength) {
-        byte[] randomBytes = new byte[byteLength];
-        secureRandom.nextBytes(randomBytes);
-        return base64Encoder.encodeToString(randomBytes);
-    }
+    //public static String generateToken(int byteLength) {
+    //    byte[] randomBytes = new byte[byteLength];
+    //    secureRandom.nextBytes(randomBytes);
+    //    return base64Encoder.encodeToString(randomBytes);
+    //}
     @Override
     public LoginResponseDTO login(LoginRequestDTO loginUserRequest) {
 
@@ -71,7 +73,8 @@ public class EventTicketServiceImpl implements EventTicketService{
             throw new RuntimeException("Invalid email or password");
         }
         LoginResponseDTO loginResponseDTO = new LoginResponseDTO();
-        loginResponseDTO.setAccessToken(generateToken(50));
+        //loginResponseDTO.setAccessToken(generateToken(50));
+        loginResponseDTO.setAccessToken(jwtService.generateToken(logedUser));
         loginResponseDTO.setTokenType("Bearer");
         loginResponseDTO.setUserId(logedUser.getId());
         loginResponseDTO.setName(logedUser.getName());
@@ -86,6 +89,7 @@ public class EventTicketServiceImpl implements EventTicketService{
 
         User user = userRepository.findByEmail(registerUserRequest.getEmail());
         if (user == null) {
+            user = new User();
             user.setName(registerUserRequest.getName());
             user.setEmail(registerUserRequest.getEmail());
             user.setPassword(registerUserRequest.getPassword());
@@ -110,11 +114,43 @@ public class EventTicketServiceImpl implements EventTicketService{
     }
 
     @Override
+    public List<UserDTO> searchUsers(String keyword) {
+        List<User> users = userRepository.findByNameContainsIgnoreCase(keyword);
+        List<UserDTO> userDTOS = users.stream().map(user -> mapper.fromUser(user)).collect(Collectors.toList());
+        return userDTOS;
+    }
+
+    @Override
+    public void deleteUser(String id) {
+
+        User user = userRepository.findById(id)
+                .orElseThrow(() ->
+                        new RuntimeException("User not found")
+                );
+
+        ticketRepository.deleteAllByUser(user);
+
+        userRepository.delete(user);
+    }
+
+
+    @Override
     public EventDTO saveEvent(CreateEventDTO eventDTO) {
-        Event event = new Event();
+
         Category category =
-                categoryRepository.findById(eventDTO.getCategoryName())
-                        .orElseThrow();
+                categoryRepository.findByName(eventDTO.getCategoryName())
+                        .orElseThrow(() ->
+                                new RuntimeException("Category not found")
+                        );
+
+        User organizer =
+                userRepository.findById(eventDTO.getOrganizerId())
+                        .orElseThrow(() ->
+                                new RuntimeException("Organizer not found")
+                        );
+
+        Event event = new Event();
+
         event.setTitle(eventDTO.getTitle());
         event.setDescription(eventDTO.getDescription());
         event.setDate(eventDTO.getDate());
@@ -122,12 +158,15 @@ public class EventTicketServiceImpl implements EventTicketService{
         event.setLocation(eventDTO.getLocation());
         event.setPrice(eventDTO.getPrice());
         event.setCapacity(eventDTO.getCapacity());
-        category.setName(eventDTO.getCategoryName());
+
         event.setCategory(category);
+        event.setOrganizer(organizer);
+
         event.setRemainSeats(event.getCapacity());
         event.setStatus(EventStatus.PreSale);
-        event.setOrganizer(eventDTO.getOrganizer());
+
         Event eventSaved = eventRepository.save(event);
+
         return mapper.fromEvent(eventSaved);
     }
 
@@ -138,8 +177,12 @@ public class EventTicketServiceImpl implements EventTicketService{
             throw new EventNotFoundException("Event not found");
         }
         Category category =
-                categoryRepository.findById(updateEventDTO.getCategoryName())
-                        .orElseThrow();
+                categoryRepository.findByName(
+                                updateEventDTO.getCategoryName()
+                        )
+                        .orElseThrow(() ->
+                                new RuntimeException("Category not found")
+                        );
 
         event.setTitle(updateEventDTO.getTitle());
         event.setDescription(updateEventDTO.getDescription());
@@ -148,7 +191,6 @@ public class EventTicketServiceImpl implements EventTicketService{
         event.setLocation(updateEventDTO.getLocation());
         event.setPrice(updateEventDTO.getPrice());
         event.setCapacity(updateEventDTO.getCapacity());
-        category.setName(updateEventDTO.getCategoryName());
         event.setCategory(category);
         Event eventUpdated = eventRepository.save(event);
         return mapper.fromEvent(eventUpdated);
@@ -162,6 +204,8 @@ public class EventTicketServiceImpl implements EventTicketService{
         if (event == null ){
             throw new EventNotFoundException("Event not found");
         }
+
+        ticketRepository.deleteAllByEvent(event);
         eventRepository.delete(event);
     }
 

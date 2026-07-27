@@ -2,9 +2,7 @@ package com.oracle.app.eventticketsapp.entities;
 
 import com.oracle.app.eventticketsapp.enums.UserRole;
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
 import java.time.LocalDateTime;
 import java.util.Date;
@@ -13,8 +11,11 @@ import java.util.List;
 /**
  * @author {ANAS DR}
  **/
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
 @Entity
-@Data @NoArgsConstructor @AllArgsConstructor
 public class User {
     @Id @GeneratedValue(strategy = GenerationType.UUID)
     private String id;

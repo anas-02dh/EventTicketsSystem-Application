@@ -3,6 +3,7 @@ package com.oracle.app.eventticketsapp.controllers;
 import com.oracle.app.eventticketsapp.dtos.auth.LoginRequestDTO;
 import com.oracle.app.eventticketsapp.dtos.auth.LoginResponseDTO;
 import com.oracle.app.eventticketsapp.dtos.auth.RegisterUserDTO;
+import com.oracle.app.eventticketsapp.dtos.event.EventDTO;
 import com.oracle.app.eventticketsapp.dtos.user.UserDTO;
 import com.oracle.app.eventticketsapp.enums.UserRole;
 import com.oracle.app.eventticketsapp.services.EventTicketService;
@@ -38,4 +39,16 @@ public class UserRestController {
     public List<UserDTO> getUsersByRole(@PathVariable UserRole role) {
         return eventTicketService.getUsersByRole(role);
     }
+
+    @GetMapping("/users/search")
+    public List<UserDTO> searchUsers(@RequestParam(name = "keyword",defaultValue = "")String keyword){
+        return eventTicketService.searchUsers(keyword);
+    }
+
+    @DeleteMapping("/users/{id}")
+    public void deleteUser(@PathVariable String id) {
+
+        eventTicketService.deleteUser(id);
+    }
+
 }

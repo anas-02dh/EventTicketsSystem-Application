@@ -15,4 +15,10 @@ public interface TicketRepository extends JpaRepository<Ticket,String> {
     List<Ticket> findByEvent(Event event);
 
     List<Ticket> findByUser(User user);
+
+    List<Ticket> findTop5ByOrderByPurchaseDateDesc();
+
+    void deleteAllByUser(User user);
+
+    void deleteAllByEvent(Event event);
 }
