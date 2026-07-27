@@ -31,7 +31,7 @@ public class EventTicketsAppApplication {
         SpringApplication.run(EventTicketsAppApplication.class, args);
     }
 
-    @Bean
+    //@Bean
     CommandLineRunner start(
             UserRepository userRepository,
             CategoryRepository categoryRepository,
